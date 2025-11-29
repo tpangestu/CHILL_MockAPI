@@ -1,31 +1,52 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Input from "../components/Input";
 import Button from "../components/Button";
+import { useAuth, useForm } from "../hooks";
 
 const Register = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    password: "",
-  });
+  const { register, loading, error, setError } = useAuth();
 
-  // Handler untuk perubahan input form
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  // Gunakan useForm untuk handle form state
+  const { values, handleChange, handleSubmit } = useForm(
+    {
+      username: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+    async (formData) => {
+      // Validasi
+      if (!formData.username || !formData.email || !formData.password) {
+        setError("Semua field harus diisi");
+        return;
+      }
 
-  // Handler untuk submit form registrasi
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // Navigasi ke halaman login setelah registrasi
-    navigate("/");
-  };
+      if (formData.password !== formData.confirmPassword) {
+        setError("Password dan konfirmasi password tidak sama");
+        return;
+      }
+
+      if (formData.password.length < 6) {
+        setError("Password minimal 6 karakter");
+        return;
+      }
+
+      // Kirim data ke API (tanpa confirmPassword)
+      const userData = {
+        username: formData.username,
+        email: formData.email,
+        password: formData.password,
+      };
+
+      const result = await register(userData);
+
+      if (result.success) {
+        alert("Registrasi berhasil! Silakan login.");
+        navigate("/");
+      }
+    }
+  );
 
   return (
     <div className="relative min-h-screen bg-black flex items-center justify-center p-4">
@@ -52,12 +73,19 @@ const Register = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="bg-red-500/10 border border-red-500 text-red-500 px-4 py-3 rounded">
+                {error}
+              </div>
+            )}
+
             <Input
               label="Username"
-              name="name"
+              name="username"
               placeholder="Masukkan username"
-              value={formData.name}
+              value={values.username}
               onChange={handleChange}
+              required
             />
 
             <Input
@@ -65,8 +93,9 @@ const Register = () => {
               name="email"
               type="email"
               placeholder="Masukkan email"
-              value={formData.email}
+              value={values.email}
               onChange={handleChange}
+              required
             />
 
             <Input
@@ -74,8 +103,9 @@ const Register = () => {
               name="password"
               type="password"
               placeholder="Masukkan kata sandi"
-              value={formData.password}
+              value={values.password}
               onChange={handleChange}
+              required
             />
 
             <Input
@@ -83,6 +113,9 @@ const Register = () => {
               name="confirmPassword"
               type="password"
               placeholder="Masukkan kata sandi"
+              value={values.confirmPassword}
+              onChange={handleChange}
+              required
             />
 
             <div className="text-xs text-gray-400">
@@ -100,8 +133,9 @@ const Register = () => {
               type="submit"
               variant="primary"
               className="w-full cursor-pointer"
+              disabled={loading}
             >
-              Daftar
+              {loading ? "Mendaftar..." : "Daftar"}
             </Button>
 
             <div className="relative my-6">

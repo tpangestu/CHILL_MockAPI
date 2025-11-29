@@ -1,34 +1,30 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Input from "../components/Input";
 import Button from "../components/Button";
+import { useAuth, useForm } from "../hooks";
 
 const Login = () => {
   const navigate = useNavigate();
-  // State untuk menyimpan data form login
-  const [formData, setFormData] = useState({
-    username: "",
-    password: "",
-  });
+  const { login, loading, error, setError } = useAuth();
 
-  // Handler untuk perubahan input form
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  // Gunakan useForm untuk handle form state
+  const { values, handleChange, handleSubmit } = useForm(
+    { email: "", password: "" },
+    async (formData) => {
+      // Validasi
+      if (!formData.email || !formData.password) {
+        setError("Email dan password harus diisi");
+        return;
+      }
 
-  // Handler untuk submit form login
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // Validasi sederhana - username: admin, password: admin
-    if (formData.username === "admin" && formData.password === "admin") {
-      navigate("/home");
-    } else {
-      alert("Username atau password salah!");
+      // Call login dari useAuth hook
+      const result = await login(formData.email, formData.password);
+
+      if (result.success) {
+        navigate("/home");
+      }
     }
-  };
+  );
 
   return (
     <div className="relative min-h-screen bg-black flex items-center justify-center p-4">
@@ -55,18 +51,23 @@ const Login = () => {
             </div>
             <p className="text-gray-100">Masuk</p>
             <p className="text-gray-500 text-sm">Selamat Datang Kembali!</p>
-            <p className="text-center text-gray-500 text-xs mt-6">
-              Hint: username: admin | password: admin
-            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="bg-red-500/10 border border-red-500 text-red-500 px-4 py-3 rounded">
+                {error}
+              </div>
+            )}
+
             <Input
-              label="Username"
-              name="username"
-              placeholder="Masukkan username"
-              value={formData.username}
+              label="Email"
+              name="email"
+              type="email"
+              placeholder="Masukkan email"
+              value={values.email}
               onChange={handleChange}
+              required
             />
 
             <Input
@@ -74,8 +75,9 @@ const Login = () => {
               name="password"
               type="password"
               placeholder="Masukkan kata sandi"
-              value={formData.password}
+              value={values.password}
               onChange={handleChange}
+              required
             />
 
             <div className="flex items-center justify-between text-sm">
@@ -91,9 +93,10 @@ const Login = () => {
             <Button
               type="submit"
               variant="primary"
-              className="w-full cursor-pointer "
+              className="w-full cursor-pointer"
+              disabled={loading}
             >
-              Masuk
+              {loading ? "Memproses..." : "Masuk"}
             </Button>
 
             <div className="text-center text-gray-400 text-sm">

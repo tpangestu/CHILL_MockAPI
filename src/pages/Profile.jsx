@@ -7,18 +7,27 @@ import MovieCard from '../components/MovieCard';
 import MovieDetailModal from '../components/MovieDetailModal';
 import MovieFormModal from '../components/MovieFormModal';
 import { fetchMovies, removeMovie, editMovie } from '../store/moviesSlice';
+import { useAuth } from '../hooks';
 
 const Profile = () => {
   // Hook untuk navigasi halaman
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { items: moviesData, loading } = useSelector((state) => state.movies);
+  const { user } = useAuth();
 
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [showFormModal, setShowFormModal] = useState(false);
   const [editingMovie, setEditingMovie] = useState(null);
+
+  // Redirect ke login jika tidak ada user
+  useEffect(() => {
+    if (!user) {
+      navigate('/');
+    }
+  }, [user, navigate]);
 
   // Fetch movies saat component mount
   useEffect(() => {
@@ -85,9 +94,17 @@ const Profile = () => {
           {/* Left Side - Profile - Bagian kiri berisi foto profil dan badge status member */}
           <div>
             <div className="bg-[#1a1a1a] rounded-lg p-6 text-center">
-              <div className="w-24 h-24 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl font-bold">
-                 <i class="ri-user-line"></i>
-              </div>
+              {user?.avatar ? (
+                <img
+                  src={user.avatar}
+                  alt={user.username}
+                  className="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
+                />
+              ) : (
+                <div className="w-24 h-24 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl font-bold">
+                  <i className="ri-user-line"></i>
+                </div>
+              )}
               {isSubscribed ? (
                 <div className="inline-flex items-center gap-2 bg-blue-600 px-4 py-2 rounded-full text-sm font-semibold mb-2">
                   <User className="w-4 h-4" />
@@ -96,7 +113,11 @@ const Profile = () => {
               ) : (
                 <div className="inline-flex items-center gap-2 bg-gray-700 px-4 py-2 rounded-full text-sm mb-2">
                   <Calendar className="w-4 h-4" />
-                  Masuk Sejak Juli 2024
+                  {user?.createdAt ? (
+                    <>Masuk Sejak {new Date(user.createdAt).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</>
+                  ) : (
+                    'Member Baru'
+                  )}
                 </div>
               )}
               <p className="text-sm text-gray-400 mt-2">
@@ -120,7 +141,7 @@ const Profile = () => {
                       Saat ini kamu sedang berlangganan akses akun premium
                     </p>
                     <p className="text-sm text-blue-200 mt-1">
-                      Berlaku hingga 8 Juni 2025
+                      Berlaku hingga satu bulan
                     </p>
                   </div>
                 </div>
@@ -162,7 +183,7 @@ const Profile = () => {
                 <div className="flex items-center justify-between pb-4">
                   <div className="flex-1">
                     <p className="text-sm text-gray-400 mb-1">Nama Pengguna</p>
-                    <p className="font-medium">Tri Pangestu</p>
+                    <p className="font-medium">{user?.username || 'Loading...'}</p>
                   </div>
                   <button className="text-gray-400 hover:text-white transition-colors">
                     <Edit2 className="w-5 h-5" />
@@ -173,7 +194,7 @@ const Profile = () => {
                 <div className="flex items-center justify-between border-t border-gray-800 pt-4 pb-4">
                   <div className="flex-1">
                     <p className="text-sm text-gray-400 mb-1">Email</p>
-                    <p className="font-medium">tpangestu28@gmail.com</p>
+                    <p className="font-medium">{user?.email || 'Loading...'}</p>
                   </div>
                 </div>
 

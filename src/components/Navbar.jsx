@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../hooks';
 
 const Navbar = ({ onAddMovie }) => {
+  const { user, logout } = useAuth();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
-
   const [showGenreDropdown, setShowGenreDropdown] = useState(false);
-
   const [isScrolled, setIsScrolled] = useState(false);
 
   const genres = [
@@ -123,12 +123,19 @@ const Navbar = ({ onAddMovie }) => {
         <div className="relative ml-2">
           <button
             onClick={() => setShowProfileMenu(!showProfileMenu)}
-            className=" rounded-full flex items-center justify-center text-white font-semibold hover:scale-105 transition-transform"
+            className="rounded-full flex items-center justify-center text-white font-semibold hover:scale-105 transition-transform"
           >
-            <span className="text-2xl md:text-4xl ">
-
-           <i class="ri-account-circle-fill"></i>
-            </span>
+            {user?.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.username}
+                className="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover border-2 border-gray-600 hover:border-white transition-colors"
+              />
+            ) : (
+              <span className="text-2xl md:text-4xl">
+                <i className="ri-account-circle-fill"></i>
+              </span>
+            )}
           </button>
 
           {showProfileMenu && (
@@ -138,7 +145,7 @@ const Navbar = ({ onAddMovie }) => {
                 className="flex items-center gap-2 px-4 py-2.5 text-white text-sm hover:bg-gray-800 transition-colors"
                 onClick={() => setShowProfileMenu(false)}
               >
-                <i class="ri-user-line"></i>
+                <i className="ri-user-line"></i>
                 Halaman Profil
               </Link>
               <Link
@@ -146,7 +153,7 @@ const Navbar = ({ onAddMovie }) => {
                 className="flex items-center gap-2 px-4 py-2.5 text-white text-sm hover:bg-gray-800 transition-colors"
                 onClick={() => setShowProfileMenu(false)}
               >
-               <i class="ri-star-line"></i>
+               <i className="ri-star-line"></i>
                 Ubah Premium
               </Link>
               <hr className="my-2 border-gray-700" />
@@ -158,19 +165,21 @@ const Navbar = ({ onAddMovie }) => {
                   }}
                   className="flex items-center gap-2 px-4 py-2.5 text-white text-sm hover:bg-green-800 transition-colors w-full text-left"
                 >
-                  <i class="ri-add-circle-line"></i>
+                  <i className="ri-add-circle-line"></i>
                   Tambah Film/Series
                 </button>
               )}
               <hr className="my-2 border-gray-700" />
-              <Link
-                to="/"
-                className="flex items-center gap-2 px-4 py-2.5 text-white text-sm hover:bg-red-700 transition-colors"
-                onClick={() => setShowProfileMenu(false)}
+              <button
+                onClick={() => {
+                  setShowProfileMenu(false);
+                  logout();
+                }}
+                className="flex items-center gap-2 px-4 py-2.5 text-white text-sm hover:bg-red-700 transition-colors w-full text-left"
               >
-                <i class="ri-login-circle-line"></i>
+                <i className="ri-login-circle-line"></i>
                 Keluar
-              </Link>
+              </button>
             </div>
           )}
         </div>
